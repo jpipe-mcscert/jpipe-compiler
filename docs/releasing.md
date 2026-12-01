@@ -94,8 +94,9 @@ Open a pull request from `release/X.Y.Z` to `main` titled `Release vX.Y.Z`, take
 through the organization's
 [pull request steps](https://github.com/jpipe-mcscert/.github/blob/main/CONTRIBUTING.md#pull-requests)
 (draft, quality gate, one Copilot review, every comment answered), and merge it
-once it is ready. This is the one merge in the process that must go
-through a pull request: `main` is release-only, and every commit on it is a
+once it is ready. GitHub then deletes `release/X.Y.Z`: the repository deletes the
+branch of every merged pull request. This is the one merge in the process that
+must go through a pull request: `main` is release-only, and every commit on it is a
 published version. Its diff is the whole release: what `dev` merged since the
 last one, and the release commit. The release commit goes into `main` without a
 pull request into `dev` first; Phase 5 brings it to `dev`
@@ -176,6 +177,7 @@ git switch dev && git pull --ff-only
 git merge origin/main
 scripts/release.sh post-release <next>-SNAPSHOT   # e.g. 2.4.1-SNAPSHOT
 git push
+git fetch --prune && git branch -d release/X.Y.Z
 ```
 
 Pass the next version literally — `<next>` is a placeholder, and the script
@@ -184,8 +186,10 @@ low-surprise default: since Phase 1 sets the release version explicitly, an
 over-bump here is harmless, but it is what confused the 2.3.1 release.
 
 Merging `main` back into `dev` brings the release commit to `dev`, so that the
-two branches share it; `post-release` refuses to run until you have. Delete the
-release branch once it is merged.
+two branches share it; `post-release` refuses to run until you have. GitHub
+deleted the release branch when its pull request was merged; the last line
+removes it from your clone. `git branch -d` accepts it once `main` is merged
+back, since `dev` then holds the release commit.
 
 ---
 

@@ -78,8 +78,9 @@ organization's rule is in its
 ### Hotfixes
 
 A hotfix for an already-released version branches from `main` (`fix/…`), merges
-into `main` through a pull request, is released via a patch tag, and is then
-merged back into `dev`.
+into `main` through a pull request, and is released via a patch tag. `main` is
+then merged into `dev`, as after a release: GitHub deletes the hotfix branch when
+its pull request is merged, so it is `main` that carries the fix back.
 
 ### CI and branch protection
 
