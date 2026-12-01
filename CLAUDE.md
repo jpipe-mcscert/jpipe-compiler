@@ -43,7 +43,10 @@ small changes straight to `dev`:
   approval: it shows `scripts/release.sh prepare X.Y.Z --dry-run` first, since
   the script commits by itself.
 - **Hotfixes** — branch from `main`, merge into `main`, release via a patch tag,
-  then merge back into `dev`.
+  then merge `main` into `dev`, as after a release (ADR-0024).
+- **Merged branches are deleted** — GitHub deletes the branch of every merged
+  pull request (release and hotfix branches included); `git fetch --prune` and
+  `git branch -d <branch>` clear the local copy.
 
 CI follows the model: `build.yml` runs on every push/PR (fat JAR available as a
 per-run artifact); docs deploy (`docs.yml`) tracks `dev`; `sonar.yml` analyses
