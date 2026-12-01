@@ -70,8 +70,9 @@ jobs:
       # breaks the generated code fails here, not for a user.
       #
       # The runner and the compiler co-evolve, so the runner is trusted and
-      # deliberately not pinned: each build checks against the latest release
-      # the exporter targets (>= 4.0; jPipe 2.5.0 and earlier target < 4.0).
+      # deliberately not pinned: each build checks against the latest
+      # release, at least 4.6, whose diagnostic codes the contract expects.
+      # The exporter targets jpipe-runner 4 (jPipe 2.5.0 and earlier, < 4.0).
       # Wheels only, so no package's setup script runs here. Sonar's
       # unpinned-dependency rule is excluded for this file in pom.xml.
       - name: Set up Python for the runner contract
@@ -79,9 +80,9 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Check generated step libraries against jpipe-runner 4
+      - name: Check generated step libraries against jpipe-runner 4.6
         run: |
-          python -m pip install --quiet --only-binary :all: 'jpipe-runner>=4.0'
+          python -m pip install --quiet --only-binary :all: 'jpipe-runner>=4.6'
           scripts/runner-contract.sh "${{ steps.locate.outputs.path }}"
 
       # Always upload the fat JAR as a per-run artifact (available on the Actions run page)

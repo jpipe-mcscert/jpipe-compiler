@@ -6,11 +6,15 @@
 # library (-f PYTHON) with the given fat JAR, then dry-run the library on the
 # justification with the installed jpipe-runner. A freshly generated library
 # must import, bind every step, and be refused only for what a skeleton cannot
-# know: evidence that observes nothing (JP018) and produces nothing (JP012).
+# know: evidence that observes nothing (V07E) and produces nothing (V10E).
 # Any other diagnostic means the generated code and the runner's API drifted
 # apart. The same holds once the commented-out conclusion and sub-conclusions
-# are uncommented, as the generated note invites.
+# are uncommented, as the generated note invites; then every element must also
+# be bound to a step, since jpipe-runner 4.6 drops a step whose id names no
+# element without a diagnostic.
 #
+# Needs jpipe-runner 4.6 or later: earlier releases report the same two
+# problems as JP018 and JP012.
 # Usage: scripts/runner-contract.sh <jpipe-cli fat JAR>
 #   JPIPE_RUNNER  the runner command (default: jpipe-runner on PATH)
 #   PYTHON        a Python interpreter to read the JSON report (default: python3)
@@ -38,23 +42,34 @@ FIXTURES=(
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
 
-"$RUNNER" --version
+version=$("$RUNNER" --version 2>/dev/null | tail -n 1)
+echo "$version"
+if ! [[ $version =~ ^jpipe-runner\ ([0-9]+)\.([0-9]+) ]] ||
+  (( BASH_REMATCH[1] < 4 || (BASH_REMATCH[1] == 4 && BASH_REMATCH[2] < 6) )); then
+  echo "error: the runner contract needs jpipe-runner 4.6 or later, found '$version'" >&2
+  exit 2
+fi
 
 # Reads a JSON dry-run report on stdin; fails unless the verdict is invalid
-# and every diagnostic is a JP012 or JP018 error, both codes appearing.
+# and every diagnostic is a V07E or V10E error, both codes appearing. With
+# "all-bound" as second argument, also fails unless every element is bound.
 check_report() {
   "$PYTHON" -I -c '
 import json, sys
 label = sys.argv[1]
 report = json.load(sys.stdin)
+if sys.argv[2:] == ["all-bound"]:
+    unbound = [e["id"] for e in report["elements"] if e["bound_to"] is None]
+    if unbound:
+        sys.exit(f"{label}: no step bound to {unbound}")
 found = [(d["code"], d["severity"]) for d in report["diagnostics"]]
 codes = {code for code, _ in found}
 verdict = report["verdict"]
-unexpected = [d for d in found if d[0] not in ("JP012", "JP018") or d[1] != "error"]
-if unexpected or codes != {"JP012", "JP018"} or verdict != "invalid":
-    sys.exit(f"{label}: expected only JP012 and JP018 errors, got {found} (verdict {verdict})")
-print(f"{label}: ok ({len(found)} diagnostics, all JP012/JP018)")
-' "$1"
+unexpected = [d for d in found if d[0] not in ("V07E", "V10E") or d[1] != "error"]
+if unexpected or codes != {"V07E", "V10E"} or verdict != "invalid":
+    sys.exit(f"{label}: expected only V07E and V10E errors, got {found} (verdict {verdict})")
+print(f"{label}: ok ({len(found)} diagnostics, all V07E/V10E)")
+' "$@"
 }
 
 # Runs a dry run, keeping the JSON report; the runner exits non-zero on an
@@ -80,7 +95,7 @@ for fixture in "${FIXTURES[@]}"; do
   # Uncomment every commented-out step, leaving the note above it a comment.
   sed -E 's/^# (@|def |    )/\1/' "$steps" > "$live"
   dry_run "$live" "$json" "$WORK/$model.live.report.json"
-  check_report "$model (uncommented)" < "$WORK/$model.live.report.json" || failed=1
+  check_report "$model (uncommented)" all-bound < "$WORK/$model.live.report.json" || failed=1
 done
 
 exit "$failed"
