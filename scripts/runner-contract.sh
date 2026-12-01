@@ -6,7 +6,7 @@
 # library (-f PYTHON) with the given fat JAR, then dry-run the library on the
 # justification with the installed jpipe-runner. A freshly generated library
 # must import, bind every step, and be refused only for what a skeleton cannot
-# know: evidence that observes nothing (JP018) and produces nothing (JP012).
+# know: evidence that observes nothing (V07E) and produces nothing (V10E).
 # Any other diagnostic means the generated code and the runner's API drifted
 # apart. The same holds once the commented-out conclusion and sub-conclusions
 # are uncommented, as the generated note invites.
@@ -41,7 +41,7 @@ trap 'rm -rf "$WORK"' EXIT
 "$RUNNER" --version
 
 # Reads a JSON dry-run report on stdin; fails unless the verdict is invalid
-# and every diagnostic is a JP012 or JP018 error, both codes appearing.
+# and every diagnostic is a V07E or V10E error, both codes appearing.
 check_report() {
   "$PYTHON" -I -c '
 import json, sys
@@ -50,10 +50,10 @@ report = json.load(sys.stdin)
 found = [(d["code"], d["severity"]) for d in report["diagnostics"]]
 codes = {code for code, _ in found}
 verdict = report["verdict"]
-unexpected = [d for d in found if d[0] not in ("JP012", "JP018") or d[1] != "error"]
-if unexpected or codes != {"JP012", "JP018"} or verdict != "invalid":
-    sys.exit(f"{label}: expected only JP012 and JP018 errors, got {found} (verdict {verdict})")
-print(f"{label}: ok ({len(found)} diagnostics, all JP012/JP018)")
+unexpected = [d for d in found if d[0] not in ("V07E", "V10E") or d[1] != "error"]
+if unexpected or codes != {"V07E", "V10E"} or verdict != "invalid":
+    sys.exit(f"{label}: expected only V07E and V10E errors, got {found} (verdict {verdict})")
+print(f"{label}: ok ({len(found)} diagnostics, all V07E/V10E)")
 ' "$1"
 }
 
