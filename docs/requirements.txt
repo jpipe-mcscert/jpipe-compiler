@@ -4,8 +4,6 @@
 #
 #    pip-compile --generate-hashes --pip-args='--only-binary :all:' --strip-extras requirements.in
 #
---only-binary :all:
-
 babel==2.18.0 \
     --hash=sha256:b80b99a14bd085fcacfa15c9165f651fbb3406e66cc603abf11c5750937c992d \
     --hash=sha256:e2b422b277c2b9a9630c1d7903c2a00d0830c409c59ac8cae9081c92f1aeba35
@@ -225,6 +223,10 @@ jinja2==3.1.6 \
     # via
     #   mkdocs
     #   mkdocs-material
+kdl-py==1.5.2 \
+    --hash=sha256:119f8c9b62f26a71d14358a56c6b73386119407acc1f504e9c65ea23209735d5 \
+    --hash=sha256:ce9a65d6d638a8290f908fc8559fd9f91c7f3c35f5fcb338e7cc8f3eb4c49e46
+    # via railroad-diagrams
 markdown==3.11.3 \
     --hash=sha256:81eb91631dc97ad1efbc76019ef0f80fe90ca49ddf81546752d79989c3bfff3e \
     --hash=sha256:e1a31a112232504d753e5c01bb8c2de90d3f0ba986b063e10770cf7695b09e73
@@ -402,9 +404,9 @@ mkdocs-get-deps==0.2.2 \
     --hash=sha256:8ee8d5f316cdbbb2834bc1df6e69c08fe769a83e040060de26d3c19fad3599a1 \
     --hash=sha256:e7878cbeac04860b8b5e0ca31d3abad3df9411a75a32cde82f8e44b6c16ff650
     # via mkdocs
-mkdocs-material==9.8.2 \
-    --hash=sha256:005d942bdbfa22efa049f4818c31d42fb36bed6d362adb641dd7a2e948078f9d \
-    --hash=sha256:ef1414cab33d64fcc13387e972af5ba4620f55f93482d1842933399ed2c69b02
+mkdocs-material==9.8.3 \
+    --hash=sha256:2f35b1ae91adb42ce98049e4c53fcadca7739a19d4037eb1968cc505114a1b4e \
+    --hash=sha256:cdee04fcd09364ce490137182a54dadb8e8b63785bc5c023943e5ec0101661d8
     # via -r requirements.in
 mkdocs-material-extensions==1.3.1 \
     --hash=sha256:10c9511cea88f568257f960358a467d12b970e1f7b2c0e5fb2bb48cab1928443 \
@@ -527,9 +529,9 @@ pyyaml-env-tag==1.1 \
     --hash=sha256:17109e1a528561e32f026364712fee1264bc2ea6715120891174ed1b980d2e04 \
     --hash=sha256:2eb38b75a2d21ee0475d6d97ec19c63287a7e140231e4214969d0eac923cd7ff
     # via mkdocs
-railroad-diagrams==3.0.1 \
-    --hash=sha256:a91332bac900cb3c367331fa9b699f0897bcf86b7264f65458675df430d04ce3 \
-    --hash=sha256:d414ff2439ed53345950e197938097548721b5d097926fafeaabc2bb069b44f9
+railroad-diagrams==4.0.2 \
+    --hash=sha256:28b6621a5a800254044088fdfd6ab80daddf5c6b90103064b9b04a21ec08d67f \
+    --hash=sha256:7e8f4fba9ddf3b964960f5e56949bdd2a23e9dc2888a86ffc8c0df24bcba6a44
     # via -r requirements.in
 requests==2.34.2 \
     --hash=sha256:2a0d60c172f83ac6ab31e4554906c0f3b3588d37b5cb939b1c061f4907e278e0 \
